@@ -62,6 +62,8 @@
     cursor:pointer;padding:3px 7px;border-radius:6px;line-height:1;
   }
   .icon-btn:hover{background:var(--film-hi)}
+  .icon-btn .ico{display:block;width:14px;height:14px;fill:none;stroke:currentColor;
+    stroke-width:1.7;stroke-linecap:round}
 
   /* Theme modal — .modal / .modal-card / .swatches, as in the randomizer */
   .modal{position:fixed;inset:0;background:#000000a8;display:flex;
@@ -77,6 +79,7 @@
   #searchInput{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--text);
     background:var(--film);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
   #searchInput:focus{outline:none;border-color:var(--gold)}
+  #searchInput::placeholder{color:currentColor;opacity:.5}
   #searchOut{display:flex;flex-direction:column;gap:3px;margin-top:10px;
     max-height:54vh;overflow-y:auto}
   .sgrp{margin:9px 0 2px;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;
@@ -481,7 +484,9 @@
 <header class="titlebar titlebar-header">
   <img class="title-icon" id="titleIcon" alt="">
   <h1>MHGU Weapon Trees</h1>
-  <button id="searchBtn" class="icon-btn" title="Find a weapon" aria-label="Find a weapon">&#128269;</button>
+  <button id="searchBtn" class="icon-btn" title="Find a weapon" aria-label="Find a weapon"><svg
+    class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.9" cy="6.9"
+    r="4.6"/><path d="M10.4 10.4 14 14"/></svg></button>
   <button id="helpBtn" class="icon-btn" title="Help" aria-label="Help">?</button>
   <button id="linksBtn" class="icon-btn" title="Other MHGU apps" aria-label="Other MHGU apps">&#128279;</button>
   <button id="aboutBtn" class="icon-btn" title="About / Attributions" aria-label="About">&#9432;</button>
@@ -491,7 +496,7 @@
 <div id="searchModal" class="modal hidden"><div class="modal-card">
   <h2>Find a weapon</h2>
   <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
-         placeholder="A weapon name, or a monster &mdash; rathalos, kushala, zinogre&hellip;">
+         placeholder="A weapon name, or a monster &mdash; Rathalos, Kushala, Zinogre&hellip;">
   <div id="searchOut"></div>
   <div class="row end"><button id="searchClose">Close</button></div>
 </div></div>
