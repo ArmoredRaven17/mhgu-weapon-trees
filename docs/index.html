@@ -73,6 +73,23 @@
   .modal-card .muted{color:var(--text-dim);font-size:13px;opacity:.75}
   .modal-card a{color:color-mix(in srgb, hsl(from var(--accent) calc(h + 180) 75% 60%) 50%, var(--text))}
   #helpModal button,#aboutModal button{margin-top:6px}
+  /* Search */
+  #searchInput{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--text);
+    background:var(--film);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+  #searchInput:focus{outline:none;border-color:var(--gold)}
+  #searchOut{display:flex;flex-direction:column;gap:3px;margin-top:10px;
+    max-height:54vh;overflow-y:auto}
+  .sgrp{margin:9px 0 2px;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;
+    color:var(--text-dim);opacity:.8}
+  .sgrp:first-child{margin-top:0}
+  .sres{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font:inherit;
+    background:var(--film);border:1px solid var(--line);border-radius:7px;
+    padding:5px 9px;cursor:pointer;color:var(--text)}
+  .sres:hover,.sres:focus-visible{background:var(--film-hi);border-color:var(--gold);outline:none}
+  .sres img{width:28px;height:28px;flex:0 0 auto;display:block}
+  .sres .sn{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sres .sv{font-size:11px;color:var(--text-dim);opacity:.85;white-space:nowrap}
+  .sres .sc{margin-left:auto;font-size:11px;color:var(--text-dim);white-space:nowrap}
   /* Other MHGU apps modal — same block as every sibling app, so the .row/.btn
      hooks its markup expects are defined here rather than in a shared sheet. */
   .row{display:flex;align-items:center}
@@ -464,17 +481,27 @@
 <header class="titlebar titlebar-header">
   <img class="title-icon" id="titleIcon" alt="">
   <h1>MHGU Weapon Trees</h1>
+  <button id="searchBtn" class="icon-btn" title="Find a weapon" aria-label="Find a weapon">&#128269;</button>
   <button id="helpBtn" class="icon-btn" title="Help" aria-label="Help">?</button>
   <button id="linksBtn" class="icon-btn" title="Other MHGU apps" aria-label="Other MHGU apps">&#128279;</button>
   <button id="aboutBtn" class="icon-btn" title="About / Attributions" aria-label="About">&#9432;</button>
   <button id="themeBtn" class="icon-btn" title="Theme" aria-label="Theme">&#9881;</button>
 </header>
 
+<div id="searchModal" class="modal hidden"><div class="modal-card">
+  <h2>Find a weapon</h2>
+  <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
+         placeholder="A weapon name, or a monster &mdash; rathalos, kushala, zinogre&hellip;">
+  <div id="searchOut"></div>
+  <div class="row end"><button id="searchClose">Close</button></div>
+</div></div>
+
 <div id="helpModal" class="modal hidden"><div class="modal-card">
   <h2>How to use</h2>
   <p><strong>1. Pick a class.</strong> The bottom bar's first dropdown switches weapon class; the second jumps straight to one line ("tree") instead of drawing the whole class at once — useful since some classes run to dozens of lines.</p>
   <p><strong>2. Pick a view.</strong> 2.5D is a tilted map you pan and zoom across (left-drag to pan, right-drag to tilt). 2D flattens that same layout with no tilt. 3D is a free orbit around one tree at a time in real 3D space (left-drag to pan, right-drag to orbit, wheel to zoom, click a node to re-center the orbit on it). The camera button names what a left-drag does right now, <strong>Pan</strong> or <strong>Orbit</strong>, and the right button always does the other. Click it, or middle-click the stage, to swap the two buttons over. The 2.5D bar carries the same control with <strong>Pan</strong> and <strong>Tilt</strong>, and middle-click swaps whichever pair the view you are in has.</p>
   <p><strong>3. Click any node</strong> for its full stats — attack, affinity, slots, element, and whatever the class carries beyond that: charge levels and coatings for Bow, ammo and internal (siege too, for Heavy Bowgun), phials for Switch Axe and Charge Blade, notes and songs for Hunting Horn, shot level for Gunlance, sharpness for every Blademaster weapon, kinsect name and type for Insect Glaive.</p>
+  <p><strong>Find a weapon</strong> &mdash; the magnifier in the title bar searches every class at once, by weapon name or by what it is made of, so a monster&rsquo;s name finds the weapons built from it. Picking a result switches class, opens that tree and centres on the weapon.</p>
   <p><strong>Snip</strong> &mdash; with a weapon selected, a small circle sits on each edge leading into and out of it. Click one to hide that branch and everything above it. The weapon below a cut gets a dashed ring; double-click it to restore that cut (or select it and press <strong>Restore</strong>), or use <strong>Restore all</strong> in the browsing panel.</p>
   <p><strong>Center On Node</strong> brings the weapon you have selected back to the middle; <strong>Center On Tree</strong> goes back out to the middle of the tree as a whole, which is where the view sat before you clicked anything. Neither changes how far in you are zoomed, and neither drops your selection. In 2.5D, the camera button reads <strong>Pan</strong> or <strong>Tilt</strong> for what a left-drag does right now, and the right button always does the other; <strong>Default tilt</strong> snaps back to the starting tilt.</p>
   <p class="muted">A weapon line that branches mid-upgrade stays open past the level it unlocks, matching the actual game mechanic — see About for how that's derived.</p>
@@ -4034,13 +4061,108 @@ function bindRootList() {
 
   for (const [btnId, modalId, closeId] of [["helpBtn", "helpModal", "helpClose"],
                                             ["linksBtn", "linksModal", "linksClose"],
+                                            ["searchBtn", "searchModal", "searchClose"],
                                             ["aboutBtn", "aboutModal", "aboutClose"]]) {
     const m = document.getElementById(modalId);
     document.getElementById(btnId).onclick = () => m.classList.remove("hidden");
     document.getElementById(closeId).onclick = () => m.classList.add("hidden");
     m.onclick = e => { if (e.target === m) m.classList.add("hidden"); };
   }
+  // Opening the search puts the caret in it and re-runs whatever is already
+  // typed, so reopening shows the last answer rather than an empty panel.
+  /* No render here: this wiring runs before the search block below it, so its
+     consts are still in their dead zone. The click handler runs later, by which
+     time they exist. */
+  const sb = document.getElementById("searchBtn");
+  const openSearch = sb.onclick;
+  sb.onclick = () => { openSearch(); renderSearch(); searchInput.focus(); searchInput.select(); };
 }
+
+/* ---------------- search ----------------
+   Over the DATA table, not over loaded classes. Loading a class rebuilds its
+   graph and lays it out, and there are fourteen of them; the raw table already
+   holds everything a result needs -- the name at L[1], the materials at L[8] --
+   so one query crosses all 10,911 weapons without disturbing the view.
+
+   A name and a monster are the same search. Monsters are not a list here:
+   matching the query against MATERIAL names covers every monster that actually
+   appears in a recipe, and it handles the ones an icon set abbreviates -- no
+   material says "K. Daora", but plenty say "Kushala Daora". */
+const SEARCH_MIN = 2, SEARCH_CAP = 40;
+function searchWeapons(q) {
+  const s = q.trim().toLowerCase();
+  const out = { name: [], mat: [], cut: false };
+  if (s.length < SEARCH_MIN) return out;
+  const seen = new Set();
+  for (const slug of Object.keys(DATA)) {
+    const D = DATA[slug];
+    for (const t of D.trees) {
+      for (const L of t.L) {
+        /* One row per name per line. A weapon keeps its name across several
+           levels, so without this a search for "bone" answers with the same
+           weapon eight times over. The first match is the lowest level, which
+           is where you would want to be taken anyway. */
+        const id = slug + "|" + t.i + "|" + L[1];
+        if (seen.has(id)) continue;
+        const row = { slug, key: K(t.i, L[0]), name: L[1], rar: t.r, cls: D.label };
+        if (L[1].toLowerCase().includes(s)) { seen.add(id); out.name.push(row); continue; }
+        const via = (L[8] || []).map(m => D.mats[m[0]])
+          .find(x => x && x.toLowerCase().includes(s));
+        if (via) { seen.add(id); row.via = via; out.mat.push(row); }
+      }
+    }
+  }
+  out.cut = out.name.length > SEARCH_CAP || out.mat.length > SEARCH_CAP;
+  out.name = out.name.slice(0, SEARCH_CAP);
+  out.mat = out.mat.slice(0, SEARCH_CAP);
+  return out;
+}
+const searchModal = document.getElementById("searchModal");
+const searchInput = document.getElementById("searchInput");
+const searchOut = document.getElementById("searchOut");
+function renderSearch() {
+  const q = searchInput.value, r = searchWeapons(q);
+  if (q.trim().length < SEARCH_MIN) {
+    searchOut.innerHTML = `<div class="muted">Type at least ${SEARCH_MIN} letters.</div>`;
+    return;
+  }
+  if (!r.name.length && !r.mat.length) {
+    searchOut.innerHTML = `<div class="muted">Nothing matches &ldquo;${escAttr(q.trim())}&rdquo;.</div>`;
+    return;
+  }
+  const row = x => `<button class="sres" data-slug="${escAttr(x.slug)}" data-key="${escAttr(x.key)}">` +
+    `<img src="${(ICONS[x.slug] || {})[x.rar] || ""}" alt="">` +
+    `<span class="sn" style="color:${RARITY[Math.min(RARITY.length - 1, x.rar)]}">${
+      escAttr(x.name)}</span>` +
+    (x.via ? `<span class="sv">${escAttr(x.via)}</span>` : "") +
+    `<span class="sc">${escAttr(x.cls)}</span></button>`;
+  searchOut.innerHTML =
+    (r.name.length ? `<div class="sgrp">Weapons</div>${r.name.map(row).join("")}` : "") +
+    (r.mat.length ? `<div class="sgrp">Made from a matching material</div>${
+      r.mat.map(row).join("")}` : "") +
+    (r.cut ? `<div class="muted">More matches than shown &mdash; narrow the search.</div>` : "");
+  for (const b of searchOut.querySelectorAll(".sres"))
+    b.onclick = () => gotoWeapon(b.dataset.slug, b.dataset.key);
+}
+/* Take the view to a weapon: its class, then its tree, then the weapon. Each
+   step is the same call the pickers make, so the view ends up exactly as if it
+   had been reached by hand. */
+function gotoWeapon(slug, key) {
+  if (CLASS !== slug) { switchClass(slug); wclass.value = slug; }
+  const n = N.get(key);
+  if (!n) return;
+  const root = COMP.get(key);
+  if (root) selectTree(root);
+  onNode(key);
+  searchModal.classList.add("hidden");
+}
+searchInput.oninput = renderSearch;
+searchInput.onkeydown = e => {
+  if (e.key === "Escape") { searchModal.classList.add("hidden"); return; }
+  // Enter takes the first result, so a search can be finished without the mouse.
+  if (e.key === "Enter") { const f = searchOut.querySelector(".sres"); if (f) f.click(); }
+  if (e.key === "ArrowDown") { const f = searchOut.querySelector(".sres"); if (f) { f.focus(); e.preventDefault(); } }
+};
 
 document.getElementById("ramp").innerHTML = RARITY.slice(1)
   .map((c, i) => `<span style="background:${RARITY_BG[i + 1]};color:${c};border-color:${c}66"
