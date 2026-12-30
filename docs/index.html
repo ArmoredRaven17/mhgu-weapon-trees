@@ -90,7 +90,16 @@
     padding:5px 9px;cursor:pointer;color:var(--text)}
   .sres:hover,.sres:focus-visible{background:var(--film-hi);border-color:var(--gold);outline:none}
   .sres img{width:28px;height:28px;flex:0 0 auto;display:block}
-  .sres .sn{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Every surface in the app is capped by measured contrast against white,
+     which is what makes the rest of this modal legible on all 27 themes. The
+     rarity colours are not white, so they sit outside that guarantee: #e0e0e0
+     and #d4cc00 wash out on a card an accent has tinted light. A dark outline
+     under the fill carries them across every theme, the way #flat .lb already
+     does for the 2D labels -- the same stroke-to-font ratio, 3px at 25px,
+     scaled to this text. paint-order puts the stroke behind the glyph so it
+     outlines the letterform instead of thinning it. */
+  .sres .sn{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    -webkit-text-stroke:1.5px rgba(0,0,0,.92);paint-order:stroke}
   .sres .sv{font-size:11px;color:var(--text-dim);opacity:.85;white-space:nowrap}
   .sres .sc{margin-left:auto;font-size:11px;color:var(--text-dim);white-space:nowrap}
   /* Other MHGU apps modal — same block as every sibling app, so the .row/.btn
