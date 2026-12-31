@@ -94,12 +94,16 @@
      which is what makes the rest of this modal legible on all 27 themes. The
      rarity colours are not white, so they sit outside that guarantee: #e0e0e0
      and #d4cc00 wash out on a card an accent has tinted light. A dark outline
-     under the fill carries them across every theme, the way #flat .lb already
-     does for the 2D labels -- the same stroke-to-font ratio, 3px at 25px,
-     scaled to this text. paint-order puts the stroke behind the glyph so it
-     outlines the letterform instead of thinning it. */
+     under the fill carries them across every theme.
+
+     Eight offset shadows rather than -webkit-text-stroke: a centred stroke
+     rasterised unevenly at this size, landing heavier on the bottom and right,
+     which is visible once blown up. The ring is symmetric by construction and
+     sits on whole pixels, so it reads the same on every edge. #flat .lb can
+     still use a real stroke because SVG strokes the path itself. */
   .sres .sn{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    -webkit-text-stroke:1.5px rgba(0,0,0,.92);paint-order:stroke}
+    text-shadow:0 1px 0 #000,1px 0 0 #000,0 -1px 0 #000,-1px 0 0 #000,
+                1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
   .sres .sv{font-size:11px;color:var(--text-dim);opacity:.85;white-space:nowrap}
   .sres .sc{margin-left:auto;font-size:11px;color:var(--text-dim);white-space:nowrap}
   /* Other MHGU apps modal — same block as every sibling app, so the .row/.btn
