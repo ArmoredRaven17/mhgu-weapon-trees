@@ -105,8 +105,9 @@
     /* overflow:hidden clips to the padding box, and the text starts flush at
        the left edge, so the ring's left side was being cut off while the top
        and bottom survived on the line box's own slack. A pixel of padding
-       gives it room; the negative margin keeps the text where it was. */
-    padding:0 1px;margin:0 -1px;
+       gives it room. The right margin cancels that padding again; the left one
+       does not, so the name sits a couple of pixels clear of the icon. */
+    padding:0 1px;margin:0 -1px 0 1px;
     text-shadow:0 1px 0 #000,1px 0 0 #000,0 -1px 0 #000,-1px 0 0 #000,
                 1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
   .sres .sv{font-size:11px;color:var(--text-dim);opacity:.85;white-space:nowrap}
