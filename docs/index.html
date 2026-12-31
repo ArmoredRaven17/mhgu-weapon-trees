@@ -102,6 +102,11 @@
      sits on whole pixels, so it reads the same on every edge. #flat .lb can
      still use a real stroke because SVG strokes the path itself. */
   .sres .sn{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    /* overflow:hidden clips to the padding box, and the text starts flush at
+       the left edge, so the ring's left side was being cut off while the top
+       and bottom survived on the line box's own slack. A pixel of padding
+       gives it room; the negative margin keeps the text where it was. */
+    padding:0 1px;margin:0 -1px;
     text-shadow:0 1px 0 #000,1px 0 0 #000,0 -1px 0 #000,-1px 0 0 #000,
                 1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
   .sres .sv{font-size:11px;color:var(--text-dim);opacity:.85;white-space:nowrap}
